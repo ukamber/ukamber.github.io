@@ -1,0 +1,597 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<title>Kamber Juggernaut</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juggernaut">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef1f4">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a training sheet — max cards up top, week tabs, day sheets in a grid, progress log at the bottom */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --sunk:#e4e8ed; --line:#cfd6de; --fg:#16202b; --muted:#5a6878;
+  --accent:#1d4fb8; --accent-ink:#ffffff;
+  --dl:#b8352b; --bp:#1d4fb8; --sq:#2f7d4a; --warn:#a86a00; --good:#2f7d4a;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#171e26; --sunk:#1f2731; --line:#2c3743; --fg:#e4e9ef; --muted:#93a1b1;
+  --accent:#6f9bff; --accent-ink:#0f141a; --dl:#ec6b5f; --bp:#6f9bff; --sq:#5fc184; --warn:#e0a640; --good:#5fc184; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#171e26; --sunk:#1f2731; --line:#2c3743; --fg:#e4e9ef; --muted:#93a1b1;
+  --accent:#6f9bff; --accent-ink:#0f141a; --dl:#ec6b5f; --bp:#6f9bff; --sq:#5fc184; --warn:#e0a640; --good:#5fc184; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+body.locked .wrap>section:not(#setup),body.locked #blockMeta{display:none}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.05}
+h1{font-size:clamp(2rem,5vw,3rem);text-transform:uppercase}
+h2{font-size:1.6rem;text-transform:uppercase}
+h3{font-size:1.25rem;text-transform:uppercase}
+.label{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.meta label{display:flex;align-items:center;gap:8px}
+input,button,textarea{font:inherit;color:inherit}
+input[type=number],input[type=text],input[type=date],textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-width:0}
+input[type=number]{width:5.2em;font-family:var(--mono)}
+input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.status{font-size:.8rem;color:var(--muted)}
+/* max cards */
+.maxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.maxcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--c)}
+.maxcard .big{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1;display:flex;align-items:baseline;gap:8px}
+.maxcard .big input{font-family:var(--display);font-size:2.2rem;font-weight:700;width:3.4em;padding:0 6px}
+.maxcard .row{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:.92rem}
+.total .bar{flex:1 1 180px;height:8px;background:var(--sunk);border-radius:999px;overflow:hidden;min-width:120px}
+.total .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.blockpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}
+.blockpick .btn{padding:4px 12px}
+.pastnote{background:var(--sunk);border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:10px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tab{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;line-height:1.2}
+.tab b{font-family:var(--display);font-size:1.1rem;text-transform:uppercase}
+.tab span{font-size:.75rem;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab[aria-selected="true"] span{color:inherit;opacity:.85}
+.weekhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:14px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:14px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.main{border-left:4px solid var(--c);padding-left:10px;display:flex;flex-direction:column;gap:6px}
+.main h3{color:var(--c)}
+.warm{font-size:.82rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:.88rem}
+th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.plates{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.amrap{background:var(--sunk);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.88rem}
+.pill{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);font-weight:600;letter-spacing:.04em}
+.pill.c{background:var(--c);color:var(--accent-ink)}
+.cardio{background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:.88rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea{width:100%;min-height:2.4em;resize:vertical;font-size:.88rem}
+.check{width:18px;height:18px;accent-color:var(--accent)}
+/* progress */
+.progress{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media (max-width:820px){.progress{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.notes{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.notes ul{margin:0;padding-left:18px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label" id="topLabel">Personal strength cycle</div>
+      <h1>Kamber Juggernaut</h1>
+    </div>
+    <div class="meta">
+      <span class="label" id="blockMeta">Block <span id="blockNo" class="num">1</span></span>
+      <label class="label" for="startDate">Week 1 Monday <input type="date" id="startDate"></label>
+      <span class="status" id="saveStatus">Connecting…</span>
+      <button class="linkbtn label" id="openSetup" type="button">Settings</button>
+    </div>
+  </header>
+
+  <section class="panel" id="setup" hidden>
+    <h2>Connect your log</h2>
+    <div class="muted" style="font-size:.9rem">Your training log is saved to the private GitHub repo <b class="num" id="repoName"></b>. Paste a fine-grained access token that can read and write that repo only. It is stored on this device and never leaves it except to talk to GitHub.</div>
+    <form id="setupForm" class="confirm">
+      <label class="label" for="tokenInput" style="flex-basis:100%">Access token</label>
+      <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="github_pat_…" style="flex:1 1 260px;font-family:var(--mono);font-size:16px;padding:8px">
+      <button class="btn" type="submit">Connect</button>
+      <button class="btn ghost" type="button" id="forgetToken">Forget token on this device</button>
+    </form>
+    <div class="status" id="setupMsg"></div>
+  </section>
+
+  <section>
+    <div class="maxes" id="maxCards"></div>
+    <div class="total" id="totalLine"></div>
+  </section>
+
+  <section>
+    <div class="blockpick" id="blockPick"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="weekhead">
+      <div><h2 id="weekTitle"></h2><div class="muted" id="weekSub"></div></div>
+      <label class="label" for="bw">Bodyweight this week <input type="number" id="bw" step="0.5" placeholder="lb"></label>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="progress">
+    <div class="panel">
+      <h2>Max history</h2>
+      <div id="chart"></div>
+      <div class="scroll"><table id="histTable"></table></div>
+      <div id="nextBlock"></div>
+    </div>
+    <div class="panel">
+      <h2 id="logTitle">Session log · this block</h2>
+      <div class="scroll"><table id="logTable"></table></div>
+      <div class="notes">
+        <div class="label">How this block works</div>
+        <ul id="notesList">
+          <li>Main-lift weights are a % of the working max above, rounded to the nearest 5 lb (45 lb bar, 2.5 lb plates are the smallest).</li>
+          <li>Week 3 set 4 is the AMRAP: stop when you have about 1 rep left and log the reps in its "Did" box. Each rep past 3 adds 5 lb (deadlift, squat) or 2.5 lb (bench) to next block's max. Under 3 reps, the max stays the same.</li>
+          <li>Optional True 1RM Test: after a deload, start it from "What comes next" instead of the next block. It is a one-week block at your projected maxes. The heaviest single you complete at 90% or above becomes that lift's max for the next block.</li>
+          <li>The top single should feel like 1–2 reps left. Skip it if the AMRAP was a grind.</li>
+          <li>Accessory weights are as you had them; type the weight you used and it will be your target next week.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Lift history · all blocks</h2>
+    <div class="muted" style="font-size:.88rem">Every logged main-lift session. e1RM is the best set's estimated one-rep max (Epley). Click a block number to open that block above.</div>
+    <div class="scroll"><table id="liftHist"></table></div>
+  </section>
+</div>
+
+<script>
+(function(){
+const LIFTS={
+  deadlift:{name:"Deadlift",day:"mon",inc:5,color:"var(--dl)"},
+  bench:{name:"Bench Press",day:"wed",inc:2.5,color:"var(--bp)"},
+  squat:{name:"Squat",day:"fri",inc:5,color:"var(--sq)"}
+};
+const DEFAULT_STATE={block:1,startDate:new Date().toISOString().slice(0,10),maxes:{deadlift:0,bench:0,squat:0},history:[]}; // real values come from data.json
+const WEEKS=[
+  {n:1,phase:"Accumulation",sets:4,reps:5,pct:.75,desc:"4 × 5 at 75%"},
+  {n:2,phase:"Intensification",sets:4,reps:4,pct:.80,desc:"4 × 4 at 80%"},
+  {n:3,phase:"Realization",sets:4,reps:3,pct:.90,amrap:true,desc:"3 × 3 at 90%, then 1 × 3+ AMRAP, then a top single"},
+  {n:4,phase:"Deload",sets:3,reps:5,pct:.65,desc:"3 × 5 at 65%"}
+];
+// A True 1RM Test is its own one-week block, numbered half a step after the block before it (2.5 sits between blocks 2 and 3)
+const TEST_NAME="True 1RM Test";
+const TEST_WEEKS=[{n:1,phase:TEST_NAME,pct:1,test:true,desc:"1×10 at 50%, 1×5 at 75%, 1×1 at 90%, 1×1 at 100%, then an optional heavier single"}];
+const isTest=b=>b%1!==0;
+// From block 3: 4-day upper/lower split, week 3 at 85%, +2.5 lb per AMRAP rep past 3 on every lift, lighter deload accessories
+let V2_FROM=3;
+const isV2=b=>!isTest(b)&&b>=V2_FROM;
+let WEEKS2=[
+  {n:1,phase:"Accumulation",sets:4,reps:5,pct:.75,desc:"4 × 5 at 75%"},
+  {n:2,phase:"Intensification",sets:4,reps:4,pct:.80,desc:"4 × 4 at 80%"},
+  {n:3,phase:"Realization",sets:4,reps:3,pct:.85,amrap:true,desc:"3 × 3 at 85%, then 1 × 3+ AMRAP, then an optional top single"},
+  {n:4,phase:"Deload",sets:3,reps:5,pct:.65,deload:true,desc:"3 × 5 at 65%. Secondary lifts 2 × 5 at 55–60%. Accessories about 25% lighter, same sets and reps"}
+];
+// Secondary lifts: % of the working max; weeks 1–2 full sets, week 3 two sets, week 4 deload
+let SEC2={}; // filled from program.json
+let ACC2={}; // filled from program.json
+const r25=x=>Math.round(x/2.5)*2.5;
+let BARBELL=new Set(); // filled from program.json
+// Rules that program.json can override (defaults match block 3)
+let PROG={amrapBase:3,amrapInc:2.5,topPct:.925,deloadAcc:.75,walk:"Incline walk · 20 min at 3.0 mph, 5% incline"};
+function applyProgram(p){ // program.json from the data repo; anything missing keeps its default
+  if(!p||typeof p!=="object")return;
+  if(+p.fromBlock>0)V2_FROM=+p.fromBlock;
+  if(Array.isArray(p.weeks)&&p.weeks.length===4)WEEKS2=p.weeks.map((w,i)=>({n:i+1,phase:String(w.phase||""),sets:+w.sets,reps:+w.reps,pct:+w.pct,amrap:!!w.amrap,deload:!!w.deload,desc:String(w.desc||"")}));
+  if(p.secondary&&typeof p.secondary==="object"){const o={};for(const d of ["mon","wed","fri","sun"])if(Array.isArray(p.secondary[d]))o[d]=p.secondary[d].map(x=>({k:String(x.key),name:String(x.name),lift:String(x.lift),pct:+x.pct,dl:+(x.deloadPct??x.pct),reps:+x.reps,sets:+x.sets}));SEC2=o}
+  if(p.accessories&&typeof p.accessories==="object"){const o={},bb=new Set();for(const d of ["mon","wed","fri","sun"])if(Array.isArray(p.accessories[d]))o[d]=p.accessories[d].map(x=>{if(x.barbell)bb.add(String(x.key));return [String(x.key),String(x.name),String(x.sets),+x.weight||0]});ACC2=o;BARBELL=bb}
+  if(p.amrap){if(+p.amrap.baselineReps>0)PROG.amrapBase=+p.amrap.baselineReps;if(+p.amrap.lbPerExtraRep>0)PROG.amrapInc=+p.amrap.lbPerExtraRep}
+  if(+p.topSinglePct>0)PROG.topPct=+p.topSinglePct;
+  if(p.legacy&&p.legacy.accessories){const o={};for(const d of ["mon","wed","fri","sun"])if(Array.isArray(p.legacy.accessories[d]))o[d]=p.legacy.accessories[d].map(x=>[String(x.key),String(x.name),String(x.sets),+x.weight||0]);ACC=o}
+  if(p.legacy&&p.legacy.swap){const w=p.legacy.swap;LEGACY_SWAP={day:String(w.day),fromBlock:+w.fromBlock,replace:String(w.replace),with:[String(w.with.key),String(w.with.name),String(w.with.sets),+w.with.weight||0]}}
+  if(+p.deloadAccessoryFactor>0)PROG.deloadAcc=+p.deloadAccessoryFactor;
+  if(typeof p.walk==="string")PROG.walk=p.walk;
+}
+const weeksFor=b=>isTest(b)?TEST_WEEKS:isV2(b)?WEEKS2:WEEKS;
+const curWeeks=()=>weeksFor(B().block);
+const blockName=b=>isTest(b)?`${TEST_NAME} (after block ${Math.floor(b)})`:`block ${b}`;
+const blockShort=b=>isTest(b)?"1RM test":`Block ${b}`;
+const TEST_JUMP={deadlift:10,bench:5,squat:10}; // suggested X for the optional single
+let ACC={}; // blocks 1–2 accessories, filled from program.json (legacy)
+let LEGACY_SWAP=null; // block 2 Friday swap, from program.json
+// From block 2: barbell overhead press replaces dumbbell press on Friday (your week 3 note)
+function secRows(day,w){const V=B();return (SEC2[day]||[]).map(x=>{const W=WEEKS2[w-1];
+  const pct=W.deload?x.dl:x.pct, n=W.deload?2:(W.amrap?2:x.sets), reps=W.deload?5:x.reps;
+  return [x.k,x.name,`${n}×${reps} @${Math.round(pct*100)}%`,r5(V.maxes[x.lift]*pct),{sec:true}]})}
+function accList(day){
+  const bb=B().block; // from block 3 on, test weeks keep the 4-day accessories but skip secondary lifts
+  if(Math.floor(bb)>=V2_FROM){const l=[...(isTest(bb)?[]:secRows(day,week)),...(ACC2[day]||[])];return l.length?l:null}
+  const l=ACC[day];if(!l)return l;
+  if(LEGACY_SWAP&&day===LEGACY_SWAP.day&&B().block>=LEGACY_SWAP.fromBlock)return l.map(a=>a[0]===LEGACY_SWAP.replace?LEGACY_SWAP.with:a);
+  return l}
+const DAYS=[["mon","Monday",0],["wed","Wednesday",2],["fri","Friday",4],["sun","Sunday",6]];
+
+let state=JSON.parse(JSON.stringify(DEFAULT_STATE));
+let sessions={}; // id -> data
+let week=1; try{const w=+localStorage.getItem("kj-week");if(w>=1&&w<=4)week=w}catch(e){}
+let canWrite=true;
+
+const r5=x=>Math.round(x/5)*5;
+const fmt=x=>(x===0?"BW":(Math.round(x*10)/10).toString());
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function plates(w){let side=(w-45)/2;if(side<=0)return "bar";const out=[];for(const p of [45,35,25,10,5,2.5]){while(side>=p-1e-9){out.push(p);side-=p}}return out.join(" + ")+" /side"}
+function addDays(iso,d){const t=new Date(iso+"T12:00:00");t.setDate(t.getDate()+d);return t}
+function shortDate(dt){return dt.toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+let viewB=null; // null = current block; a number = a past block being viewed
+function B(){if(viewB!=null&&viewB!==state.block){const h=state.history.find(x=>x.block===viewB);if(h)return {block:h.block,maxes:h.maxes,startDate:h.startDate,current:false}}
+  return {block:state.block,maxes:state.maxes,startDate:state.startDate,current:true}}
+function sid(w,day,b){return `b${b??B().block}-w${w}-${day}`}
+function sess(w,day,b){return sessions[sid(w,day,b)]||{}}
+
+function workSets(lift,w){
+  const W=curWeeks()[w-1], max=B().maxes[lift], wt=r5(max*W.pct);
+  if(W.test){const pm=max,top=Math.floor(pm/5)*5; // 100% rounded down to a loadable weight
+    return [{wt:r5(pm*.5),reps:"10",lab:"50%"},{wt:r5(pm*.75),reps:"5",lab:"75%"},{wt:r5(pm*.9),reps:"1",lab:"90%"},{wt:top,reps:"1",lab:"100%"},{wt:top+TEST_JUMP[lift],reps:"1",lab:"+X, optional",opt:true}]}
+  const sets=[];for(let i=0;i<W.sets;i++)sets.push({wt,reps:(W.amrap&&i===W.sets-1)?"3+":String(W.reps)});
+  return sets;
+}
+function warmups(lift,w){
+  if(curWeeks()[w-1].test)return "empty bar ×10, then the ramp below is your warm-up. Rest 3–5 min before each single.";
+  const work=r5(B().maxes[lift]*curWeeks()[w-1].pct);
+  const steps=lift==="deadlift"?[[135,5],[.6,3],[.75,2]]:[[45,10],[.5,5],[.65,3],[.75,2]];
+  if(curWeeks()[w-1].pct>=.85)steps.push([.85,1]);
+  const out=[];for(const [p,r] of steps){const x=p>1?p:r5(B().maxes[lift]*p);if(x<work&&!out.some(o=>o[0]===x))out.push([x,r])}
+  return out.map(([x,r])=>`${x}×${r}`).join(" · ");
+}
+// Tested 1RM = heaviest completed single at 90% or above in the test week
+function tested(lift,b=state.block){if(!isTest(b))return null;const sets=(sess(1,LIFTS[lift].day,b).sets||[]).slice(2).filter(x=>x&&+x.r>=1&&+x.w>0);return sets.length?Math.max(...sets.map(x=>+x.w)):null}
+// AMRAP = reps logged on the last (3+) set of week 3
+function amrapReps(lift,b=state.block){const l=(sess(3,LIFTS[lift].day,b).sets||[])[3];return l&&l.r!=null&&l.r!==""?+l.r:null}
+function nextMax(lift,b=state.block,maxes=state.maxes){
+  const reps=amrapReps(lift,b);if(reps==null)return null;
+  const inc=isV2(b)?PROG.amrapInc:LIFTS[lift].inc, base=isV2(b)?PROG.amrapBase:3; // from block 3: rules from program.json
+  return maxes[lift]+inc*Math.max(0,reps-base); // under the baseline: max stays, repeat it
+}
+function epley(lift){ // best week-3 set
+  let best=null;for(const l of (sess(3,LIFTS[lift].day,state.block).sets||[])){if(l&&+l.r>0&&+l.w>0){const e=+l.w*(1+ +l.r/30);if(best==null||e>best)best=e}}
+  return best==null?null:Math.round(best)}
+function accBase(day,key,base){if(!B().current)return base;const a=(state.accW||{})[day+"-"+key];return a!=null?a:base}
+function nextAccW(){ // latest logged accessory weight per exercise in this block, carried into the next
+  const out={...(state.accW||{})};
+  const lastW=isV2(state.block)?3:4;
+  for(const [day] of DAYS)for(let w=1;w<=lastW;w++){const acc=sess(w,day).acc||{};for(const k in acc){if(acc[k]&&acc[k].w!=null&&acc[k].w!=="")out[day+"-"+k]=+acc[k].w}}
+  return out}
+
+/* ---------- render ---------- */
+function renderMaxes(){
+  $("blockNo").textContent=isTest(state.block)?TEST_NAME:state.block;
+  $("startDate").value=state.startDate;
+  const w3p=weeksFor(state.block)[2]?.pct||.9;
+  $("topLabel").textContent=isV2(state.block)?"Personal strength cycle · Mon / Wed / Fri / Sun · upper/lower":"Personal strength cycle · Mon / Wed / Fri lifting";
+  $("maxCards").innerHTML=Object.entries(LIFTS).map(([k,L])=>{
+    const nm=nextMax(k), ep=epley(k);
+    return `<div class="maxcard" style="--c:${L.color}">
+      <div class="label">${L.name} · working max</div>
+      <div class="big"><input type="number" step="2.5" id="max-${k}" value="${state.maxes[k]}" aria-label="${L.name} working max"><span class="label">lb</span></div>
+      ${isTest(state.block)?`<div class="row"><span class="muted">Tested 1RM</span><span class="num">${tested(k)==null?"log the test singles":tested(k)+" lb"}</span></div>`:`<div class="row"><span class="muted">Week 3 at ${Math.round(w3p*100)}%</span><span class="num">${r5(state.maxes[k]*w3p)} lb · ${plates(r5(state.maxes[k]*w3p))}</span></div>
+      <div class="row"><span class="muted">Next block max (your +reps rule)</span><span class="num">${nm==null?"log week 3 AMRAP":nm+" lb"}</span></div>
+      <div class="row"><span class="muted">Epley check from AMRAP</span><span class="num">${ep==null?"–":ep+" lb"}</span></div>`}
+    </div>`}).join("");
+  const tot=Object.keys(LIFTS).reduce((a,k)=>a+ +state.maxes[k],0);
+  $("totalLine").innerHTML=`<span><span class="label">Total</span> <b class="num">${tot} lb</b></span>
+    <span class="bar" role="img" aria-label="${Math.min(100,Math.round(tot/10))}% of 1000 lb"><i style="width:${Math.min(100,tot/10)}%"></i></span>
+    <span class="num">${tot>=1000?"1000 lb club ✓":`${1000-tot} lb to the 1000 lb club`}</span>`;
+  for(const k of Object.keys(LIFTS)){
+    $("max-"+k).addEventListener("change",e=>{const v=parseFloat(e.target.value);if(v>0){state.maxes[k]=v;saveState();renderAll()}});
+  }
+}
+function renderTabs(){
+  $("tabs").innerHTML=curWeeks().map(W=>{
+    const d=addDays(B().startDate,(W.n-1)*7);
+    return `<button class="tab" role="tab" id="tab-${W.n}" aria-selected="${W.n===week}"><b>${W.test?"Test week":"Week "+W.n}</b><span>${W.phase} · ${shortDate(d)}</span></button>`}).join("");
+  curWeeks().forEach(W=>$("tab-"+W.n).addEventListener("click",()=>{week=W.n;try{localStorage.setItem("kj-week",week)}catch(e){}renderAll()}));
+  if(week>curWeeks().length)week=1;
+  const W=curWeeks()[week-1];
+  $("weekTitle").textContent=W.test?W.phase:`Week ${W.n} · ${W.phase}`;
+  $("weekSub").textContent=`Main lifts: ${W.desc}. ${shortDate(addDays(B().startDate,(week-1)*7))} – ${shortDate(addDays(B().startDate,(week-1)*7+6))}`;
+  const mon=sess(week,"mon");$("bw").value=mon.bodyweight??"";
+}
+function accTarget(day,key,base,meta){
+  if(meta&&meta.sec)return base; // secondary lifts follow the working max
+  // last weight you logged for this accessory in an earlier week of this block or before, else the base
+  let t=accBase(day,key,base);
+  const W=curWeeks()[week-1];
+  for(let w=1;w<week;w++){if(isV2(B().block)&&curWeeks()[w-1].deload)continue;const a=(sess(w,day).acc||{})[key];if(a&&a.w!==undefined&&a.w!=="")t=+a.w}
+  if(W&&W.deload&&isV2(B().block))t=BARBELL.has(key)?r5(t*PROG.deloadAcc):r25(t*PROG.deloadAcc); // deload: about 25% lighter, same sets and reps (barbells in 5 lb steps)
+  return t;
+}
+function mainBlock(day){
+  const lift=Object.keys(LIFTS).find(k=>LIFTS[k].day===day);if(!lift)return "";
+  const L=LIFTS[lift],W=curWeeks()[week-1],sets=workSets(lift,week),s=sess(week,day);
+  const logged=s.sets||[];
+  let rows=sets.map((st,i)=>{const l=logged[i]||{};return `<tr>
+    <td class="num">${i+1}</td><td class="num r">${st.wt}</td><td class="num">${st.reps}${st.lab?` <span class="muted">${st.lab}</span>`:""}</td>
+    <td class="plates">${plates(st.wt)}</td>
+    <td class="r"><input type="number" step="5" id="${day}-w${i}" value="${l.w??""}" placeholder="${st.wt}" aria-label="Set ${i+1} weight used"></td>
+    <td class="r"><input type="number" id="${day}-r${i}" value="${l.r??""}" placeholder="${st.reps.replace('+','')}" aria-label="Set ${i+1} reps done"></td>
+    <td class="r"><input type="checkbox" class="check" id="${day}-d${i}" ${(l.d||(l.w!=null&&l.r!=null))?"checked":""} aria-label="Set ${i+1} done as written"></td></tr>`}).join("");
+  let extra="";
+  if(W.test){const V=B(),t=tested(lift,V.block),mx=V.maxes[lift];
+    extra=`<div class="amrap"><span>Tested 1RM: <b class="num">${t==null?"–":t+" lb"}</b></span><span class="muted">projected max ${mx}${t!=null?` (${t>=mx?"+":""}${Math.round((t-mx)*10)/10} lb)`:""}</span><span class="muted">Change the +X weight to what you try; a missed lift is 0 reps.</span></div>`}
+  if(W.amrap){
+    const V=B(), top=r5(V.maxes[lift]*(isV2(V.block)?PROG.topPct:.95)), nm=nextMax(lift,V.block,V.maxes), ar=amrapReps(lift,V.block);
+    extra=`<div class="amrap">
+      <span>AMRAP = set 4 "Did": <b class="num">${ar==null?"–":ar+" reps"}</b></span>
+      <span>→ next max <b class="num">${nm==null?"–":nm+" lb"}</b>${ar!=null&&ar<3?" (under 3: max stays)":""}</span>
+      <label for="${day}-top">Top single (aim ≈${top}) <input type="number" step="5" id="${day}-top" value="${s.top??""}" placeholder="${top}"></label>
+    </div>`;
+  }
+  return `<div class="main" style="--c:${L.color}">
+    <div class="dayhead"><h3>${L.name}</h3><span class="pill c">${W.test?"Test vs projected "+B().maxes[lift]:Math.round(W.pct*100)+"% of "+B().maxes[lift]}</span></div>
+    <div class="warm">Warm-up: ${warmups(lift,week)}</div>
+    <div class="scroll"><table><thead><tr><th>Set</th><th class="r">lb</th><th>Reps</th><th>Plates</th><th class="r">Used</th><th class="r">Did</th><th class="r">Done</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${extra}
+  </div>`;
+}
+function accBlock(day){
+  const list=accList(day);if(!list)return "";
+  const s=sess(week,day),acc=s.acc||{};
+  return `<div class="scroll"><table><thead><tr><th>Accessory</th><th>Sets</th><th class="r">Target</th><th class="r">Used</th><th class="r">Done</th></tr></thead><tbody>${
+    list.map(([k,name,sr,base,meta])=>{const a=acc[k]||{};const t=accTarget(day,k,base,meta);return `<tr>
+      <td>${esc(name)}${meta&&meta.sec?' <span class="pill">secondary</span>':""}</td><td class="num">${sr}</td><td class="num r">${fmt(t)}</td>
+      <td class="r"><input type="number" step="2.5" id="${day}-acc-${k}-w" value="${a.w??""}" placeholder="${t}" aria-label="${esc(name)} weight used"></td>
+      <td class="r"><input type="checkbox" class="check" id="${day}-acc-${k}-d" ${a.d?"checked":""} aria-label="${esc(name)} done"></td></tr>`}).join("")
+  }</tbody></table></div>`;
+}
+function cardio(day){
+  const s=sess(week,day);
+  const items=[];
+  if(Math.floor(B().block)>=V2_FROM){items.push(["walk",PROG.walk]);}
+  else{if(day==="sun")items.push(["pilates","Mat Pilates class (morning) · core and legs, no weights"]);
+  if(day==="wed"||day==="sun")items.push(["walk","Incline walk · 60 min at 3.0 mph, 5% incline"]);}
+  return items.map(([k,txt])=>`<div class="cardio"><span>${txt}</span><input type="checkbox" class="check" id="${day}-${k}" ${(s.cardio||{})[k]?"checked":""} aria-label="${txt} done"></div>`).join("");
+}
+function renderDays(){
+  $("days").innerHTML=DAYS.map(([day,label,off])=>{
+    const s=sess(week,day);
+    return `<article class="day">
+      <div class="dayhead"><h2>${label}</h2><span class="label">${shortDate(addDays(B().startDate,(week-1)*7+off))}</span></div>
+      ${mainBlock(day)}${accBlock(day)}${cardio(day)}
+      <label class="label" for="${day}-notes">Notes</label>
+      <textarea id="${day}-notes" placeholder="How it felt, RPE, anything off">${esc(s.notes||"")}</textarea>
+    </article>`}).join("");
+  wireDayInputs();
+}
+function wireDayInputs(){
+  for(const [day] of DAYS){
+    const id=sid(week,day);
+    const lift=Object.keys(LIFTS).find(k=>LIFTS[k].day===day);
+    if(lift){
+      workSets(lift,week).forEach((st,i)=>{
+        $(`${day}-d${i}`).addEventListener("change",e=>{
+          const s=clone(id);s.sets=s.sets||[];for(let j=0;j<=i;j++)if(!s.sets[j])s.sets[j]={};
+          const x=s.sets[i];
+          if(e.target.checked){x.d=true;if(x.w==null)x.w=st.wt;if(x.r==null)x.r=parseInt(st.reps,10)}
+          else{delete x.d;delete x.w;delete x.r}
+          put(id,s);renderDays();renderMaxes();renderHist()});
+        for(const f of ["w","r"]){$(`${day}-${f}${i}`).addEventListener("change",e=>{
+          const s=clone(id);s.sets=s.sets||[];s.sets[i]=s.sets[i]||{};const v=e.target.value;
+          if(v==="")delete s.sets[i][f];else s.sets[i][f]=+v;
+          for(let j=0;j<s.sets.length;j++)if(!s.sets[j])s.sets[j]={};
+          put(id,s);if(curWeeks()[week-1].amrap||curWeeks()[week-1].test){renderDays();renderMaxes();renderHist()}})}
+      });
+      if(curWeeks()[week-1].amrap){
+        for(const f of ["top"]){$(`${day}-${f}`).addEventListener("change",e=>{const s=clone(id);const v=e.target.value;if(v==="")delete s[f];else s[f]=+v;put(id,s);renderMaxes();renderHist()})}
+      }
+    }
+    for(const [k] of (accList(day)||[])){
+      $(`${day}-acc-${k}-w`).addEventListener("change",e=>{const s=clone(id);s.acc=s.acc||{};s.acc[k]=s.acc[k]||{};const v=e.target.value;if(v==="")delete s.acc[k].w;else s.acc[k].w=+v;put(id,s)});
+      $(`${day}-acc-${k}-d`).addEventListener("change",e=>{const s=clone(id);s.acc=s.acc||{};s.acc[k]=s.acc[k]||{};s.acc[k].d=e.target.checked;put(id,s)});
+    }
+    for(const k of ["pilates","walk"]){const el=$(`${day}-${k}`);if(el)el.addEventListener("change",e=>{const s=clone(id);s.cardio=s.cardio||{};s.cardio[k]=e.target.checked;put(id,s)})}
+    $(`${day}-notes`).addEventListener("change",e=>{const s=clone(id);s.notes=e.target.value;put(id,s)});
+  }
+}
+$("bw").addEventListener("change",e=>{const id=sid(week,"mon");const s=clone(id);const v=e.target.value;if(v==="")delete s.bodyweight;else s.bodyweight=+v;put(id,s)});
+$("startDate").addEventListener("change",e=>{if(e.target.value){state.startDate=e.target.value;saveState();renderAll()}});
+
+function renderHist(){
+  const rows=[...state.history.map(h=>({block:h.block,start:h.startDate,m:h.maxes,closed:true})),{block:state.block,start:state.startDate,m:state.maxes,closed:false}];
+  $("histTable").innerHTML=`<thead><tr><th>Block</th><th>Started</th>${Object.values(LIFTS).map(L=>`<th class="r">${L.name}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td class="num">${blockShort(r.block)}${r.closed?"":" (now)"}</td><td class="num">${shortDate(addDays(r.start,0))}</td>${Object.keys(LIFTS).map(k=>`<td class="num r">${r.m[k]}</td>`).join("")}<td class="num r">${Object.keys(LIFTS).reduce((a,k)=>a+ +r.m[k],0)}</td></tr>`).join("")}</tbody>`;
+  // chart
+  const W=520,H=190,pl=40,pr=70,pt=12,pb=26;
+  const vals=rows.flatMap(r=>Object.keys(LIFTS).map(k=>+r.m[k]));
+  let lo=Math.floor((Math.min(...vals)-20)/20)*20, hi=Math.ceil((Math.max(...vals)+20)/20)*20;
+  const n=rows.length, x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)), y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+  let g="";for(let v=lo;v<=hi;v+=20){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
+  rows.forEach((r,i)=>{g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${isTest(r.block)?"Test":"B"+r.block}</text>`});
+  for(const [k,L] of Object.entries(LIFTS)){
+    const pts=rows.map((r,i)=>[x(i),y(+r.m[k])]);
+    if(pts.length>1)g+=`<polyline fill="none" stroke="${L.color}" stroke-width="2.2" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    pts.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?4.5:3}" fill="${L.color}"/>`});
+    const last=pts[pts.length-1];g+=`<text x="${last[0]+10}" y="${last[1]+4}" style="fill:${L.color}">${L.name.split(" ")[0]}</text>`;
+  }
+  $("chart").innerHTML=`<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="Working max per block">${g}</svg></div>`+(n===1?`<div class="status">The lines start once block 2 begins. Each block adds one point.</div>`:"");
+  // next block
+  const isT=isTest(state.block), nextN=Math.floor(state.block)+1;
+  let proposed,ready,why,gap;
+  if(isT){proposed=Object.fromEntries(Object.keys(LIFTS).map(k=>[k,tested(k)??state.maxes[k]]));ready=true;gap=7;
+    why=k=>tested(k)!=null?"tested 1RM":"no test logged, projection kept";}
+  else{ready=Object.keys(LIFTS).every(k=>nextMax(k)!=null);proposed=Object.fromEntries(Object.keys(LIFTS).map(k=>[k,nextMax(k)??state.maxes[k]]));gap=28;
+    why=k=>`${amrapReps(k)} AMRAP reps${amrapReps(k)<3?", kept":""}`;}
+  const list=Object.entries(LIFTS).map(([k,L])=>`${L.name} <b class="num">${proposed[k]}</b> (${why(k)})`).join(", ");
+  $("nextBlock").innerHTML=`<div class="label">What comes next</div>
+    <div class="muted" style="font-size:.88rem">${!ready?"Log the reps of set 4 (the 3+ set) in week 3 for all three lifts to unlock this.":isT?
+      `New maxes for block ${nextN}: ${list}. Block ${nextN} starts ${shortDate(addDays(state.startDate,gap))}. Accessory weights you logged carry over, and you can still edit any max after starting.`:
+      `Projected maxes: ${list}. Next comes either block ${nextN} or a one-week ${TEST_NAME} at these projected maxes; either starts ${shortDate(addDays(state.startDate,gap))}. Start it after your last deload session, since the page then switches over. Accessory weights you logged carry over, and you can still edit any max after starting.`}</div>
+    <div class="confirm" id="confirmRow">${isT?"":`<button class="btn ghost" id="startTest" ${ready&&canWrite?"":"disabled"}>Start ${TEST_NAME}</button>`}<button class="btn" id="startNext" ${ready&&canWrite?"":"disabled"}>Start block ${nextN}</button></div>`;
+  const go=(target,label)=>{
+    $("confirmRow").innerHTML=`<span>Save ${blockName(state.block)} to history and start ${label}?</span><button class="btn" id="yesNext">Yes, start it</button><button class="btn ghost" id="noNext">Cancel</button>`;
+    $("noNext").addEventListener("click",renderHist);
+    $("yesNext").addEventListener("click",()=>{
+      const h={block:state.block,startDate:state.startDate,maxes:{...state.maxes}};
+      if(isT)h.tested=Object.fromEntries(Object.keys(LIFTS).map(k=>[k,tested(k)]));else h.amrap=Object.fromEntries(Object.keys(LIFTS).map(k=>[k,amrapReps(k)]));
+      state.history.push(h);
+      state.accW=nextAccW();state.maxes=proposed;state.startDate=isoOf(addDays(state.startDate,gap));state.block=target;week=1;viewB=null;
+      saveState();renderAll();
+    });};
+  const bn=$("startNext");if(bn)bn.addEventListener("click",()=>go(nextN,`block ${nextN}`));
+  const bt=$("startTest");if(bt)bt.addEventListener("click",()=>go(state.block+.5,TEST_NAME));
+}
+function isoOf(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function renderLog(){
+  const rows=[];
+  for(let w=1;w<=curWeeks().length;w++)for(const [day,label,off] of DAYS){
+    const s=sess(w,day);if(!Object.keys(s).length)continue;
+    const lift=Object.keys(LIFTS).find(k=>LIFTS[k].day===day);
+    let main="–";
+    if(lift){const plan=workSets(lift,w);const done=(s.sets||[]).map((x,i)=>x&&(x.r!==undefined||x.w!==undefined)?`${x.w??plan[i].wt}×${x.r??"?"}`:null).filter(Boolean);
+      if(done.length)main=`${LIFTS[lift].name.split(" ")[0]} ${done.join(", ")}`;
+      if(s.top)main+=` · single ${s.top}`;}
+    const acc=Object.values(s.acc||{}).filter(a=>a.d).length, accN=(accList(day)||[]).length;
+    const extra=[];if((s.cardio||{}).pilates)extra.push("Pilates");if((s.cardio||{}).walk)extra.push("walk");
+    rows.push(`<tr><td class="num">W${w} ${label.slice(0,3)} ${shortDate(addDays(B().startDate,(w-1)*7+off))}</td><td class="num">${esc(main)}</td><td class="num r">${accN?acc+"/"+accN:"–"}</td><td>${extra.join(", ")||""}${s.bodyweight?` BW ${s.bodyweight}`:""}</td></tr>`);
+  }
+  $("logTable").innerHTML=`<thead><tr><th>Day</th><th>Main lift (weight×reps)</th><th class="r">Acc.</th><th>Other</th></tr></thead><tbody>${rows.join("")||`<tr><td colspan="4" class="muted">Nothing logged yet. Tick "Done" on a set to log it as written, or type what you actually did in "Used" and "Did", or tell Claude your numbers and it will add them here.</td></tr>`}</tbody>`;
+}
+function openBlock(b){viewB=(b===state.block)?null:b;week=b===state.block?week:1;renderAll();$("blockPick").scrollIntoView({behavior:"smooth",block:"start"})}
+function renderPick(){
+  const blocks=[...state.history.map(h=>h.block),state.block];const V=B();
+  $("blockPick").innerHTML=`<span class="label">Viewing</span>${blocks.map(b=>`<button class="btn ${b===V.block?"":"ghost"}" id="pick-${b}">${blockShort(b)}${b===state.block?" (current)":""}</button>`).join("")}`+
+    (V.current?"":`<div class="pastnote" style="flex-basis:100%">You are looking at ${blockName(V.block)} (started ${shortDate(addDays(V.startDate,0))}, maxes ${Object.keys(LIFTS).map(k=>V.maxes[k]).join(" / ")}). Edits here still save, so you can fix old entries. <button class="linkbtn" id="backCur">Back to ${blockName(state.block)}</button></div>`);
+  blocks.forEach(b=>$("pick-"+b).addEventListener("click",()=>openBlock(b)));
+  const bc=$("backCur");if(bc)bc.addEventListener("click",()=>openBlock(state.block));
+  $("logTitle").textContent=V.current?"Session log · this block":`Session log · ${blockName(V.block)}`;
+}
+function renderLiftHist(){
+  const starts={};state.history.forEach(h=>starts[h.block]=h.startDate);starts[state.block]=state.startDate;
+  const off={mon:0,wed:2,fri:4};const rows=[];
+  for(const id in sessions){const m=/^b([\d.]+)-w(\d)-(mon|wed|fri)$/.exec(id);if(!m)continue;
+    const b=+m[1],w=+m[2],day=m[3],s=sessions[id];const lift=Object.keys(LIFTS).find(k=>LIFTS[k].day===day);
+    const sets=(s.sets||[]).filter(x=>x&&x.r!=null&&x.w!=null);if(!sets.length)continue;
+    const best=isTest(b)?(tested(lift,b)??"–"):Math.round(Math.max(...sets.map(x=>+x.w*(1+ +x.r/30))));
+    const vol=sets.reduce((a,x)=>a+ +x.w* +x.r,0);
+    rows.push({b,w,day,lift,date:starts[b]?addDays(starts[b],(w-1)*7+off[day]):null,sets,best,vol,top:s.top});}
+  const lo=Object.keys(LIFTS);
+  rows.sort((a,b)=>(lo.indexOf(a.lift)-lo.indexOf(b.lift))||(a.b-b.b)||(a.w-b.w));
+  let prev=null;
+  $("liftHist").innerHTML=`<thead><tr><th>Block</th><th>Week</th><th>Date</th><th>Lift</th><th>Sets (lb × reps)</th><th class="r">Volume</th><th class="r">e1RM</th></tr></thead><tbody>${
+    rows.length?rows.map(r=>{const head=r.lift!==prev?`<tr><th colspan="7" style="color:${LIFTS[r.lift].color};padding-top:12px">${LIFTS[r.lift].name}</th></tr>`:"";prev=r.lift;return head+`<tr><td><button class="linkbtn num" data-b="${r.b}">${isTest(r.b)?"Test":r.b}</button></td><td class="num">${isTest(r.b)?TEST_NAME:r.w+" · "+WEEKS[r.w-1].phase}</td><td class="num">${r.date?shortDate(r.date):"–"}</td><td style="color:${LIFTS[r.lift].color};font-weight:600">${LIFTS[r.lift].name}</td><td class="num">${r.sets.map(x=>`${x.w}×${x.r}`).join(", ")}${r.top?` · single ${r.top}`:""}</td><td class="num r">${Math.round(r.vol).toLocaleString()}</td><td class="num r">${r.w===3||isTest(r.b)?`<b style="color:${LIFTS[r.lift].color}">${r.best}${isTest(r.b)?" 1RM":""}</b>`:r.best}</td></tr>`}).join(""):`<tr><td colspan="7" class="muted">No main-lift sets logged yet.</td></tr>`}</tbody>`;
+  $("liftHist").querySelectorAll("button[data-b]").forEach(btn=>btn.addEventListener("click",()=>openBlock(+btn.dataset.b)));
+}
+const NOTES_V1=document.getElementById("notesList").innerHTML;
+const NOTES_V2=`<li>4-day upper/lower split: Mon lower (deadlift), Wed upper (bench), Fri lower (squat), Sun upper. Main lifts are a % of the working max (your real max), rounded to the nearest 5 lb.</li>
+<li>Week 3 is 3 × 3 at 85%, then set 4 is the AMRAP: stop with about 1 rep left and log the reps in its "Did" box. Each rep past 3 adds 2.5 lb to that lift's max for the next block. Under 3 reps, the max stays the same.</li>
+<li>The top single (about 92.5%) is optional. Skip it if the AMRAP was a grind.</li>
+<li>Secondary lifts (paused squat Mon, bench Sun) follow the working max: 3 sets in weeks 1–2, 2 sets in week 3, 2 × 5 at 55–60% in the deload.</li>
+<li>Accessories: log the weight you used and it becomes next week's target. In the deload, targets drop about 25% with the same sets and reps, and those lighter weights don't carry into the next block.</li>
+<li>Optional True 1RM Test: after a deload, start it from "What comes next" instead of the next block.</li>`;
+function renderNotes(){$("notesList").innerHTML=isV2(B().block)?NOTES_V2:NOTES_V1}
+function renderAll(){renderNotes();renderPick();renderMaxes();renderTabs();renderDays();renderHist();renderLog();renderLiftHist()}
+
+/* ---------- storage: one JSON file in a private GitHub repo ---------- */
+const GH={owner:"ukamber",repo:"gym-log",data:"data.json",program:"program.json",branch:"main"};
+const TOKEN_KEY="kj-gh-token";
+let token=null, dataSha=null, saveTimer=null, saving=false, pending=false, loaded=false;
+try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
+function clone(id){return JSON.parse(JSON.stringify(sessions[id]||{}))}
+function status(t){$("saveStatus").textContent=t}
+const api=(path,opt={})=>fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${path}?ref=${GH.branch}`,{...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const b64enc=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function readFile(path){const r=await api(path);if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error("GitHub "+r.status),{status:r.status});const j=await r.json();return {sha:j.sha,json:JSON.parse(b64dec(j.content))}}
+function applyData(d){
+  if(d&&d.state){state={...DEFAULT_STATE,...JSON.parse(JSON.stringify(d.state))};state.maxes={...DEFAULT_STATE.maxes,...(d.state.maxes||{})};state.history=d.state.history?[...d.state.history]:[]}
+  sessions=d&&d.sessions?JSON.parse(JSON.stringify(d.sessions)):{};
+}
+function snapshot(){return {format:"kamber-juggernaut/1",savedAt:new Date().toISOString(),state,sessions}}
+function put(id,data){
+  const [b,w,day]=id.split("-");
+  data.block=+b.slice(1);data.week=+w.slice(1);data.day=day;data.updatedAt=new Date().toISOString();
+  sessions[id]=data;renderLog();scheduleSave();
+}
+function saveState(){scheduleSave()}
+function scheduleSave(){
+  if(!loaded||!token){status("Not saved: connect your log in Settings");return}
+  pending=true;status("Unsaved changes…");clearTimeout(saveTimer);saveTimer=setTimeout(flush,1500);
+}
+async function flush(){
+  if(saving){saveTimer=setTimeout(flush,800);return}
+  if(!pending)return;
+  saving=true;pending=false;status("Saving…");
+  try{
+    for(let attempt=0;attempt<3;attempt++){
+      const body={message:"Log update "+new Date().toISOString().slice(0,16).replace("T"," "),content:b64enc(JSON.stringify(snapshot(),null,1)),branch:GH.branch};
+      if(dataSha)body.sha=dataSha;
+      const r=await api(GH.data,{method:"PUT",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}});
+      if(r.ok){dataSha=(await r.json()).content.sha;status("Saved");break}
+      if(r.status===409||r.status===422){ // changed elsewhere (laptop, or a chat log): merge and retry
+        const remote=await readFile(GH.data);if(!remote)throw new Error("data file missing");
+        dataSha=remote.sha;mergeRemote(remote.json);continue}
+      if(r.status===401||r.status===403){status("Not saved: token rejected. Check Settings.");showSetup("GitHub refused the token. Paste a new one.");pending=true;break}
+      throw new Error("GitHub "+r.status);
+    }
+  }catch(e){pending=true;status("Not saved (offline?). Retrying…");saveTimer=setTimeout(flush,8000)}
+  finally{saving=false}
+}
+function mergeRemote(r){ // keep this device's edits, take anything newer from elsewhere
+  const rs=(r&&r.sessions)||{};
+  for(const id in rs){const a=sessions[id],b=rs[id];if(!a||String(b.updatedAt||"")>String(a.updatedAt||""))sessions[id]=b}
+}
+async function load(){
+  status("Loading…");
+  try{
+    const [d,p]=await Promise.all([readFile(GH.data),readFile(GH.program).catch(()=>null)]);
+    if(!d&&!p){const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`,{cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token}});if(!r.ok)throw Object.assign(new Error("GitHub "+r.status),{status:r.status})}
+    if(p)applyProgram(p.json);
+    if(d){dataSha=d.sha;applyData(d.json)}
+    loaded=true;document.body.classList.remove("locked");hideSetup();renderAll();status(d?"Loaded":"Connected: no log yet, it will be created on first save");
+  }catch(e){
+    if(e.status===401||e.status===403||e.status===404)showSetup(e.status===404?`Can't find ${GH.owner}/${GH.repo}. Check the token has access to that repo.`:"GitHub refused the token. Paste a new one.");
+    else status("Couldn't reach GitHub. Pull to refresh when you're online.");
+  }
+}
+async function refresh(){ // pick up changes made on another device or by Claude
+  if(!loaded||pending||saving||!token)return;
+  try{const d=await readFile(GH.data);if(d&&d.sha!==dataSha){dataSha=d.sha;const act=document.activeElement&&document.activeElement.id;applyData(d.json);renderAll();if(act&&$(act))$(act).focus();status("Updated")}}catch(e){}
+}
+function showSetup(msg){$("setup").hidden=false;$("repoName").textContent=GH.owner+"/"+GH.repo;$("setupMsg").textContent=msg||""}
+function hideSetup(){$("setup").hidden=true}
+$("openSetup").addEventListener("click",()=>{$("setup").hidden?showSetup(token?"A token is saved on this device.":""):hideSetup()});
+$("setupForm").addEventListener("submit",e=>{e.preventDefault();const t=$("tokenInput").value.trim();if(!t){$("setupMsg").textContent="Paste a token first.";return}
+  token=t;try{localStorage.setItem(TOKEN_KEY,t)}catch(err){}$("tokenInput").value="";$("setupMsg").textContent="Checking…";load()});
+$("forgetToken").addEventListener("click",()=>{try{localStorage.removeItem(TOKEN_KEY)}catch(e){}token=null;loaded=false;dataSha=null;applyData(null);document.body.classList.add("locked");renderAll();$("setupMsg").textContent="Token removed from this device.";status("Not connected")});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh();else if(pending){clearTimeout(saveTimer);flush()}});
+window.addEventListener("pagehide",()=>{if(pending)flush()});
+
+renderAll();
+if(token)load();else{showSetup();status("Not connected")}
+})();
+</script>
+</body></html>
